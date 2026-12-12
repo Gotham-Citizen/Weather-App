@@ -16,7 +16,7 @@ Click the image above or [here](https://gotham-citizen.github.io/Weather-App/) t
 
 - **Current conditions:** temperature, feel, humidity, wind, air quality, sunrise, sunset and the moon phase.
 - **Rain nowcast:** rain for the next two hours in 15-minute bars. Each bar shows its amount on hover.
-  The bar height uses one shared scale (see `rainBarHeight` in `src/lib/weather.js`): a square root curve
+  The bar height uses one shared scale (see `rainBarHeight` in `src/lib/weather.ts`): a square root curve
   lifts small amounts so drizzle is visible, the top of the scale is clamped between 1 mm and 3 mm per
   slot, and any rain keeps a visible floor.
 - **Hourly forecast:** a 24-hour chart of temperature and precipitation chance with a shared grid.
@@ -32,8 +32,9 @@ Click the image above or [here](https://gotham-citizen.github.io/Weather-App/) t
 ## Tech stack
 
 - React 19 with Vite 8
+- TypeScript in strict mode, checked by `tsc` in `npm run build`
 - Plain CSS in `styles/`
-- ESLint with the React hooks plugin
+- ESLint with the React hooks plugin and the TypeScript rules
 
 ## Data sources
 
@@ -48,10 +49,11 @@ No API key is needed.
 
 ```bash
 npm install
-npm run dev      # start the dev server
-npm run build    # production build
-npm run lint     # run ESLint
-npm run preview  # serve the production build
+npm run dev        # start the dev server
+npm run typecheck  # check the types with tsc
+npm run build      # typecheck, then production build
+npm run lint       # run ESLint
+npm run preview    # serve the production build
 ```
 
 The dev server prints a local URL, usually http://localhost:5173/.
@@ -63,8 +65,9 @@ http://localhost:4173/Weather-App/; the `/Weather-App/` path matches GitHub Page
 
 ```
 src/
-  App.jsx                  app shell, data fetching, unit and language state
-  main.jsx                 entry point
+  App.tsx                  app shell, data fetching, unit and language state
+  main.tsx                 entry point
+  types.ts                 weather, locale and settings types
   components/
     search/                city search and locate button
     weather/               current conditions card
@@ -72,21 +75,21 @@ src/
     hourly/                hourly chart
     daily/                 10-day list and detail page
   lib/
-    weather.js             weather codes, time and rain helpers, shared bar scale
+    weather.ts             weather codes, time and rain helpers, shared bar scale
   utils/
-    i18n.js                locale registry, browser language detection, {placeholder} helper
+    i18n.ts                locale registry, browser language detection, {placeholder} helper
     locales/
-      en/translation.js    English text
-      es/translation.js    Spanish text
-      zh/translation.js    Simplified Chinese text
+      en/translation.ts    English text
+      es/translation.ts    Spanish text
+      zh/translation.ts    Simplified Chinese text
 styles/                    app and base CSS
 ```
 
 ## Add or change a language
 
-1. Copy `src/utils/locales/en/translation.js` to `src/utils/locales/<code>/translation.js`.
+1. Copy `src/utils/locales/en/translation.ts` to `src/utils/locales/<code>/translation.ts`.
 2. Translate every value. Keep the keys, and keep every `{name}` placeholder.
-3. Import the file in `src/utils/i18n.js` and add it to `locales`.
+3. Import the file in `src/utils/i18n.ts` and add it to `locales` and to the `Language` type.
 
 The language is picked from `locales` by the browser language in `detectLanguage`. A `?lang=<code>`
 URL parameter overrides it; an unknown code falls back to the browser language.

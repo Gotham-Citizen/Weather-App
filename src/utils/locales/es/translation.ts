@@ -1,5 +1,7 @@
 // Todo el texto en español. Las claves son las mismas que en en y zh.
-const translation = {
+import type { Translation } from '../../../types'
+
+const translation: Translation = {
   code: 'es',
   htmlLang: 'es',
   intl: 'es-ES',

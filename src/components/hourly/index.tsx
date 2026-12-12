@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { formatHour } from '../../lib/weather'
+import type { HourlyWeather, Translation } from '../../types'
 
 const W = 800
 const H = 240
@@ -7,20 +8,34 @@ const PAD = { top: 24, right: 32, bottom: 34, left: 44 }
 const G_W = W - PAD.left - PAD.right
 const G_H = H - PAD.top - PAD.bottom
 
-export default function HourlyForecast({ hourly, currentTime, unitSymbol = '\u00b0C', t }) {
-  const data = useMemo(() => {
-  const now = new Date(currentTime).getTime()
-  return hourly.time
-    .map((t, i) => ({
-      time: t,
-      temp: hourly.temperature_2m[i],
-      // clamp 到 [0, 100]，防止 API 偶发脏数据（负数/超过100）把线画出轴外
-      precip: Math.min(100, Math.max(0, hourly.precipitation_probability?.[i] ?? 0)),
-      ts: new Date(t).getTime(),
-    }))
-    .filter((item) => item.ts >= now)
-    .slice(0, 24)
-}, [hourly, currentTime])
+interface HourPoint {
+  time: string
+  temp: number
+  precip: number
+  ts: number
+}
+
+interface HourlyForecastProps {
+  hourly: HourlyWeather
+  currentTime: string
+  unitSymbol?: string
+  t: Translation
+}
+
+export default function HourlyForecast({ hourly, currentTime, unitSymbol = '\u00b0C', t }: HourlyForecastProps) {
+  const data = useMemo<HourPoint[]>(() => {
+    const now = new Date(currentTime).getTime()
+    return hourly.time
+      .map((time, i) => ({
+        time,
+        temp: hourly.temperature_2m[i],
+        // clamp to [0, 100], so a bad API value cannot draw the line outside the chart
+        precip: Math.min(100, Math.max(0, hourly.precipitation_probability?.[i] ?? 0)),
+        ts: new Date(time).getTime(),
+      }))
+      .filter((item) => item.ts >= now)
+      .slice(0, 24)
+  }, [hourly, currentTime])
 
   if (!data.length) return null
 
@@ -29,12 +44,12 @@ export default function HourlyForecast({ hourly, currentTime, unitSymbol = '\u00
   const tMax = Math.max(...temps) + 1
   const precipMax = 100
 
-  const xScale = (i) => PAD.left + (i / (data.length - 1 || 1)) * G_W
-  const yTemp = (t) => PAD.top + G_H - ((t - tMin) / (tMax - tMin || 1)) * G_H
-  const yPrecip = (p) => {
+  const xScale = (i: number) => PAD.left + (i / (data.length - 1 || 1)) * G_W
+  const yTemp = (temp: number) => PAD.top + G_H - ((temp - tMin) / (tMax - tMin || 1)) * G_H
+  const yPrecip = (p: number) => {
     const clamped = Math.min(100, Math.max(0, p))
     const y = PAD.top + G_H - (clamped / precipMax) * G_H
-    // 双保险：即使浮点误差，也绝不超过 chart bottom（x 轴位置）
+    // second guard: even a rounding error stays above the x axis
     return Math.min(y, H - PAD.bottom)
   }
 
@@ -48,12 +63,12 @@ export default function HourlyForecast({ hourly, currentTime, unitSymbol = '\u00
 
   const gridFractions = [0, 0.25, 0.5, 0.75, 1]
   const sharedGrid = gridFractions.map((f) => ({
-      y: PAD.top + f * G_H,
-      temp: tMax - f * (tMax - tMin),
-      precip: 100 - f * 100,
-    }))
+    y: PAD.top + f * G_H,
+    temp: tMax - f * (tMax - tMin),
+    precip: 100 - f * 100,
+  }))
 
-  const xLabels = []
+  const xLabels: { i: number; label: string }[] = []
   const step = Math.max(1, Math.floor(data.length / 6))
   for (let i = 0; i < data.length; i += step) {
     xLabels.push({ i, label: formatHour(data[i].time) })
@@ -70,7 +85,7 @@ export default function HourlyForecast({ hourly, currentTime, unitSymbol = '\u00
         <span className="legend-item legend-precip">{t.precipitation} (%)</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="hourly-chart" preserveAspectRatio="xMidYMid meet">
-        {/* shared grid: 温度和降水共用同一组水平线 */}
+        {/* one grid for both lines: temperature and precipitation share the same rows */}
         {sharedGrid.map(({ y, temp, precip }, idx) => (
           <g key={`grid-${idx}`}>
             <line
