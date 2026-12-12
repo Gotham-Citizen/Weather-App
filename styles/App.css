@@ -1,0 +1,781 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  align-items: center;
+}
+
+.dashboard-row {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.forecast-panel {
+  flex: 1;
+}
+
+.title {
+  font-size: 36px;
+  font-weight: 300;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.status {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.status.error {
+  color: #f87171;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.top-bar .search-bar {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+
+.unit-toggle {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 4px;
+  box-shadow: var(--glass-shadow);
+}
+
+.unit-toggle button {
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.unit-toggle button:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.unit-toggle button.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.search-bar {
+  display: flex;
+  width: 100%;
+  max-width: 400px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 4px;
+  box-shadow: var(--glass-shadow);
+  transition: border-color 0.3s;
+}
+
+.search-bar:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--glass-shadow), 0 0 20px var(--accent-glow);
+}
+
+.search-bar input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 12px 16px;
+  font-size: 15px;
+  color: var(--text);
+  font-family: inherit;
+}
+
+.search-bar input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-bar input:disabled {
+  opacity: 0.5;
+}
+
+.search-bar button {
+  background: var(--glass-bg);
+  border: none;
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+}
+
+.search-bar button:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--text);
+}
+
+.search-bar button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.weather-card {
+  flex-shrink: 0;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 32px 28px;
+  box-shadow: var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.emoji {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.temp-group {
+  display: flex;
+  align-items: flex-start;
+}
+
+.temp {
+  font-size: 64px;
+  font-weight: 200;
+  color: var(--text);
+  line-height: 1;
+}
+
+.deg {
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+.location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  color: var(--text-muted);
+  justify-content: center;
+}
+
+.location svg {
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.detail svg {
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.divider {
+  height: 1px;
+  background: var(--glass-border);
+  margin: 0;
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.stat-label svg {
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.stat-value {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+}
+
+.hourly-card {
+  width: 100%;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 24px 24px 16px;
+  box-shadow: var(--glass-shadow);
+  animation: fadeIn 0.4s ease-out;
+}
+
+.daily-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 24px 20px;
+  box-shadow: var(--glass-shadow);
+  animation: fadeIn 0.4s ease-out;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.legend-item {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);   /* 跟随主题自动变化 */
+}
+
+/* .legend-temp .legend-percip {
+  color: white             /* 文字改成和圆点一致的橙色 */
+
+.legend-temp::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.legend-precip::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.hourly-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.daily-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1;
+  align-content: center;
+}
+
+.daily-day-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  min-width: 0;
+  min-height: 130px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.daily-day-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.daily-day {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+.daily-emoji {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.daily-precip {
+  font-size: 11px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.daily-precip svg {
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.daily-temps {
+  font-size: 13px;
+}
+
+.daily-high {
+  color: var(--text);
+}
+
+.daily-low {
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+.daily-humidity {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.daily-humidity svg {
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.daily-detail-page {
+  width: 100%;
+  max-width: 700px;
+  animation: fadeIn 0.4s ease-out;
+}
+
+.daily-detail-header-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.daily-detail-back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-family: inherit;
+  transition: background 0.2s, color 0.2s;
+}
+
+.daily-detail-back:hover {
+  background: var(--accent);
+  color: var(--text);
+}
+
+.daily-detail-title {
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.daily-detail-vertical-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.daily-vertical-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 20px 24px;
+  box-shadow: var(--glass-shadow);
+  animation: fadeIn 0.4s ease-out;
+}
+
+.daily-vertical-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.daily-vertical-date {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.daily-vertical-emoji {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.daily-vertical-temps {
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+
+.daily-vertical-high {
+  color: var(--text);
+  font-weight: 300;
+}
+
+.daily-vertical-low {
+  color: var(--text-muted);
+  margin-left: 10px;
+}
+
+.daily-vertical-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.daily-vertical-detail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.daily-vertical-label {
+  color: var(--text-muted);
+  opacity: 0.7;
+  margin-right: 2px;
+}
+
+.daily-vertical-mm {
+  font-size: 11px;
+  opacity: 0.7;
+  margin-left: 2px;
+}
+
+.sun-moon {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.astro-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.astro-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 80px;
+}
+
+.astro-label svg {
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.astro-value {
+  font-size: 14px;
+  color: var(--text);
+  margin-right: 16px;
+}
+
+.aqi-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.aqi-badge {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  color: #000;
+  letter-spacing: 0.5px;
+}
+
+.nowcast-card {
+  width: 100%;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 24px 24px 20px;
+  box-shadow: var(--glass-shadow);
+  animation: fadeIn 0.4s ease-out;
+}
+
+.nowcast-answer {
+  font-size: 15px;
+  color: var(--text);
+  margin: 0 0 18px;
+}
+
+.nowcast-bars {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  overflow-x: auto;
+}
+
+.nowcast-slot {
+  flex: 1;
+  min-width: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.nowcast-bar-track {
+  width: 100%;
+  height: 56px;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* dry: pale glass; light rain: faint blue; moderate rain: half blue; heavy rain: full blue */
+.nowcast-bar {
+  width: 100%;
+  background: var(--glass-border);
+  border-radius: 6px 6px 0 0;
+  transition: height 0.3s, background 0.3s;
+}
+
+.nowcast-bar-damp {
+  background: var(--rain-bar, #4a9eff);
+  opacity: 0.4;
+}
+
+.nowcast-bar-moderate {
+  background: var(--rain-bar, #4a9eff);
+  opacity: 0.7;
+}
+
+.nowcast-bar-wet {
+  background: var(--rain-bar, #4a9eff);
+}
+
+.nowcast-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* medium windows: stack the top row */
+@media (max-width: 900px) {
+  .dashboard-row {
+    flex-direction: column;
+  }
+
+  .weather-card {
+    flex-shrink: 1;
+    width: 100%;
+  }
+
+  .daily-list {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .daily-list {
+    gap: 8px;
+  }
+
+  .daily-day-card {
+    padding: 10px 8px;
+  }
+}
+
+/* narrow windows: five equal cards per line, small enough to keep the humidity on one line */
+@media (max-width: 640px) {
+  .daily-list {
+    gap: 6px;
+  }
+
+  .daily-day-card {
+    padding: 8px 4px;
+    min-height: 118px;
+    gap: 4px;
+  }
+
+  .daily-temps {
+    font-size: 12px;
+  }
+
+  .daily-low {
+    margin-left: 3px;
+  }
+
+  .daily-humidity {
+    font-size: 9px;
+    gap: 1px;
+  }
+
+  /* keep the drop visible but smaller, so the value stays on one line */
+  .daily-humidity svg {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+/* narrow windows: give each of the 8 times room, and never let them touch */
+@media (max-width: 480px) {
+  body {
+    padding: 24px 12px;
+  }
+
+  .nowcast-card {
+    padding: 18px 12px 16px;
+  }
+
+  .nowcast-bars {
+    gap: 2px;
+  }
+
+  /* give each daily card more room for its text */
+  .daily-card {
+    padding: 20px 10px;
+  }
+
+  .daily-humidity {
+    font-size: 8.5px;
+  }
+
+  /* keep each sunrise/moon value next to its label instead of wrapping away from it */
+  .astro-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 8px;
+  }
+
+  .astro-value {
+    margin-right: 0;
+  }
+}
+
+/* wide windows: a little more space between the five daily cards */
+@media (min-width: 1280px) {
+  .daily-list {
+    gap: 14px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .daily-list {
+    gap: 16px;
+  }
+}

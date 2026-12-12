@@ -1,0 +1,65 @@
+body[data-weather-bg="light"] {
+  --text:#2c2c3a;
+  --glass-bg: rgba(255, 255, 255, 0.25);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --text: #2c2c3ad2;
+  --text-muted: #2c2c3a;
+  --accent: #2678a0; 
+  --accent-glow: rgba(38, 120, 160, 0.25);  
+  --rain-bar: #1f7fc4;
+  --on-accent: #ffffff;
+  --grid-line: rgba(44, 44, 58, 0.3);
+  color-scheme: light;
+}
+
+body[data-weather-bg="dark"] {
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --text: #e5e5e5;
+  --text-muted: #a0a0b0;
+  --accent: #7ec8e3;
+  --accent-glow: rgba(126, 200, 227, 0.3);
+  --rain-bar: #4a9eff;
+  --on-accent: #0c0e1a;
+  --grid-line: rgba(255, 255, 255, 0.22);
+  color-scheme: dark;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  color-scheme: dark;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 40%, #2a1e3c 70%, #0c0e1a 100%);
+  background-attachment: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px;
+}
+
+#root {
+  width: 100%;
+  max-width: 900px;
+}
+
+/* wide windows: let the dashboard use the extra space */
+@media (min-width: 1280px) {
+  #root {
+    max-width: 1120px;
+  }
+}
+
+@media (min-width: 1440px) {
+  #root {
+    max-width: 1320px;
+  }
+}
