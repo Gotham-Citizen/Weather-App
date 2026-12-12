@@ -1,6 +1,13 @@
 import { wmoCodes, formatTime, UNKNOWN_EMOJI } from '../../lib/weather'
+import type { AqiText, Translation, WeatherData } from '../../types'
 
-const moonPhases = [
+interface MoonPhase {
+  min: number
+  max: number
+  emoji: string
+}
+
+const moonPhases: MoonPhase[] = [
   { min: 0, max: 0.0625, emoji: '\uD83C\uDF11' },
   { min: 0.0625, max: 0.1875, emoji: '\uD83C\uDF12' },
   { min: 0.1875, max: 0.3125, emoji: '\uD83C\uDF13' },
@@ -11,22 +18,27 @@ const moonPhases = [
   { min: 0.8125, max: 1, emoji: '\uD83C\uDF18' },
 ]
 
-function getMoonPhase(value) {
-  if (value === undefined || value === null) return { emoji: '' }
+function getMoonPhase(value?: number | null): MoonPhase {
+  if (value === undefined || value === null) return { min: 0, max: 0, emoji: '' }
   for (const p of moonPhases) {
     if (value >= p.min && value < p.max) return p
   }
   return moonPhases[0]
 }
 
-function formatDate(timeStr, intl) {
+function formatDate(timeStr: string, intl: string): string {
   const d = new Date(timeStr)
   return d.toLocaleDateString(intl, {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   })
 }
 
-function getAQILevel(aqi) {
+interface AqiLevel {
+  key: keyof AqiText
+  color: string
+}
+
+function getAQILevel(aqi?: number | null): AqiLevel | null {
   if (aqi === undefined || aqi === null) return null
   if (aqi <= 50) return { key: 'good', color: '#00e400' }
   if (aqi <= 100) return { key: 'moderate', color: '#ffff00' }
@@ -36,7 +48,13 @@ function getAQILevel(aqi) {
   return { key: 'hazardous', color: '#7e0023' }
 }
 
-export default function WeatherCard({ data, unitSymbol = '\u00b0C', t }) {
+interface WeatherCardProps {
+  data: WeatherData
+  unitSymbol?: string
+  t: Translation
+}
+
+export default function WeatherCard({ data, unitSymbol = '\u00b0C', t }: WeatherCardProps) {
   const { name, country, current, daily, airQuality } = data
   const code = current.weather_code
   const emoji = wmoCodes[code]?.emoji || UNKNOWN_EMOJI

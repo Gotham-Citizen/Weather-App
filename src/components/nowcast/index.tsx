@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { formatTime as formatClock, formatRain, rainBarHeight } from '../../lib/weather'
 import { translate } from '../../utils/i18n'
+import type { MinutelyWeather, RainUnit, Translation } from '../../types'
 
 const SLOT_MINUTES = 15
 const SLOT_COUNT = 8 // two hours
@@ -15,7 +16,7 @@ const HEAVY_MM = 1.9 // 7.6 mm/h: heavy rain and above
 
 // hidden switch for checking the four bar styles: ?nowcast=demo
 // these amounts cover dry, light, moderate and heavy rain
-const DEMO_MM = (() => {
+const DEMO_MM: number[] | null = (() => {
   try {
     if (new URLSearchParams(window.location.search).get('nowcast') !== 'demo') return null
     return [0, 0.05, 0.15, 0.9, 1.4, 2.6, 2.2, 0.3]
@@ -27,10 +28,17 @@ const DEMO_MM = (() => {
 // read once when the module loads, so the render stays pure
 const DEMO_NOW = Date.now()
 
+interface Slot {
+  time: string
+  ts: number
+  mm: number
+  chance: number
+}
+
 // sample slots, starting at the current time of the loaded place
-function demoSlots(currentTime) {
+function demoSlots(currentTime?: string): Slot[] {
   const start = currentTime ? new Date(currentTime).getTime() : DEMO_NOW
-  return DEMO_MM.map((mm, i) => ({
+  return (DEMO_MM ?? []).map((mm, i) => ({
     time: new Date(start + i * SLOT_MINUTES * 60000).toISOString(),
     ts: start + i * SLOT_MINUTES * 60000,
     mm,
@@ -38,16 +46,23 @@ function demoSlots(currentTime) {
   }))
 }
 
-export default function Nowcast({ minutely, currentTime, rainUnit = 'mm', t }) {
+interface NowcastProps {
+  minutely?: MinutelyWeather
+  currentTime: string
+  rainUnit?: RainUnit
+  t: Translation
+}
+
+export default function Nowcast({ minutely, currentTime, rainUnit = 'mm', t }: NowcastProps) {
   const rainLabel = rainUnit === 'inch' ? t.rainUnitInch : t.rainUnitMm
-  const data = useMemo(() => {
+  const data = useMemo<Slot[]>(() => {
     if (DEMO_MM) return demoSlots(currentTime)
     if (!minutely?.time || !currentTime) return []
     const now = new Date(currentTime).getTime()
     return minutely.time
-      .map((t, i) => ({
-        time: t,
-        ts: new Date(t).getTime(),
+      .map<Slot>((time, i) => ({
+        time,
+        ts: new Date(time).getTime(),
         mm: Math.max(0, minutely.precipitation?.[i] ?? 0) * (rainUnit === 'inch' ? 25.4 : 1),
         chance: minutely.precipitation_probability?.[i] ?? 0,
       }))
@@ -57,9 +72,9 @@ export default function Nowcast({ minutely, currentTime, rainUnit = 'mm', t }) {
 
   if (!data.length) return null
 
-  const isWet = (s) => s.mm >= LIGHT_MM
+  const isWet = (s: Slot) => s.mm >= LIGHT_MM
   // dry: no rain, damp: light rain, moderate: steady rain, wet: heavy rain
-  const barClass = (s) => {
+  const barClass = (s: Slot) => {
     if (s.mm >= HEAVY_MM) return ' nowcast-bar-wet'
     if (s.mm >= MODERATE_MM) return ' nowcast-bar-moderate'
     if (s.mm >= LIGHT_MM) return ' nowcast-bar-damp'
@@ -71,7 +86,7 @@ export default function Nowcast({ minutely, currentTime, rainUnit = 'mm', t }) {
   const maxChance = Math.max(...data.map((s) => s.chance))
   const maxMm = Math.max(0, ...data.map((s) => s.mm))
 
-  let message
+  let message: string
   if (DEMO_MM) {
     message = t.nowcastDemo
   } else if (rainingNow && dryFrom > 0) {

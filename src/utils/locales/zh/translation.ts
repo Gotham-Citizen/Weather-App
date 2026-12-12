@@ -1,5 +1,7 @@
 // 应用中的全部中文文本。键名与 en 和 es 保持一致。
-const translation = {
+import type { Translation } from '../../../types'
+
+const translation: Translation = {
   code: 'zh',
   htmlLang: 'zh-CN',
   intl: 'zh-CN',

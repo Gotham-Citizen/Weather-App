@@ -1,9 +1,18 @@
 import { useState } from 'react'
+import type { FormEvent } from 'react'
+import type { Translation } from '../../types'
 
-export default function SearchBar({ onSearch, onLocate, loading, t }) {
+interface SearchBarProps {
+  onSearch: (city: string) => void
+  onLocate: () => void
+  loading: boolean
+  t: Translation
+}
+
+export default function SearchBar({ onSearch, onLocate, loading, t }: SearchBarProps) {
   const [query, setQuery] = useState('')
 
-  function handleSubmit(e) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     onSearch(query)
   }

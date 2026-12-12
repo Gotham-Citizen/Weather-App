@@ -1,5 +1,7 @@
 // All English text for the app. Keys are shared with es and zh.
-const translation = {
+import type { Translation } from '../../../types'
+
+const translation: Translation = {
   code: 'en',
   htmlLang: 'en',
   intl: 'en-US',

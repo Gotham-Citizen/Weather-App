@@ -6,6 +6,17 @@ import Nowcast from './components/nowcast'
 import DailyForecast from './components/daily'
 import DailyDetailView from './components/daily/detail'
 import { locales, detectLanguage } from './utils/i18n'
+import type {
+  AirQualityResponse,
+  ForecastResponse,
+  GeocodingResponse,
+  Language,
+  Place,
+  RainUnit,
+  ReverseGeocodeResponse,
+  Unit,
+  WeatherData,
+} from './types'
 import '../styles/App.css'
 
 const GEO_URL = 'https://geocoding-api.open-meteo.com/v1/search'
@@ -13,14 +24,19 @@ const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast'
 const AQ_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality'
 const REVERSE_URL = 'https://api.bigdatacloud.net/data/reverse-geocode-client'
 
+interface PlaceName {
+  name: string
+  country: string
+}
+
 // turn coordinates into a city name; returns null when the lookup is not possible
-async function reverseGeocode(latitude, longitude) {
+async function reverseGeocode(latitude: number, longitude: number): Promise<PlaceName | null> {
   try {
     const res = await fetch(
       `${REVERSE_URL}?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
     )
     if (!res.ok) return null
-    const data = await res.json()
+    const data: ReverseGeocodeResponse = await res.json()
     return {
       name: data.city || data.locality || data.principalSubdivision || '',
       country: data.countryCode || '',
@@ -30,7 +46,7 @@ async function reverseGeocode(latitude, longitude) {
   }
 }
 
-function getWeatherBackground(code) {
+function getWeatherBackground(code?: number): string | null {
   if (code === undefined) return null
   if (code === 0) return 'linear-gradient(135deg, #7A9EB0 0%, #B09870 100%)'
   if (code === 1) return 'linear-gradient(135deg, #89A8B8 0%, #B8A080 100%)'
@@ -46,26 +62,25 @@ function getWeatherBackground(code) {
   return null
 }
 
-function getWeatherTheme(code) {
+function getWeatherTheme(code: number): 'light' | 'dark' {
   if (code === 0 || code === 1 || (code >= 71 && code <= 77) || code === 85 || code === 86) return 'light'
   return 'dark'
 }
 
 function App() {
-  const [weatherData, setWeatherData] = useState(null)
+  const [weatherData, setWeatherData] = useState<WeatherData | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [dailyDetailView, setDailyDetailView] = useState(false)
-  const [scrollToDayIndex, setScrollToDayIndex] = useState(null)
-  const [unit, setUnit] = useState('celsius')
-  const [place, setPlace] = useState(null)
+  const [scrollToDayIndex, setScrollToDayIndex] = useState<number | null>(null)
+  const [unit, setUnit] = useState<Unit>('celsius')
+  const [place, setPlace] = useState<Place | null>(null)
   const requestId = useRef(0)
   // the browser language, or ?lang=xx, does not change while the page is open
-  const [language] = useState(detectLanguage)
+  const [language] = useState<Language>(detectLanguage)
   const t = locales[language]
 
-  // target is { kind: 'city', city } or { kind: 'coords', latitude, longitude }
-  async function fetchWeather(target, requestedUnit = unit) {
+  async function fetchWeather(target: Place, requestedUnit: Unit = unit) {
     if (!target) return
     const id = ++requestId.current
     setLoading(true)
@@ -74,9 +89,9 @@ function App() {
     try {
       let name = ''
       let country = ''
-      let latitude
-      let longitude
-      let timezone
+      let latitude: number
+      let longitude: number
+      let timezone: string | undefined
 
       if (target.kind === 'coords') {
         latitude = target.latitude
@@ -89,7 +104,7 @@ function App() {
           `${GEO_URL}?name=${encodeURIComponent(target.city)}&count=1&language=en&format=json`
         )
         if (!geoRes.ok) throw new Error(t.errors.geocodingFailed)
-        const geoData = await geoRes.json()
+        const geoData: GeocodingResponse = await geoRes.json()
         if (!geoData.results || geoData.results.length === 0) {
           throw new Error(t.errors.cityNotFound)
         }
@@ -102,8 +117,8 @@ function App() {
       }
 
       const forecastParams = new URLSearchParams({
-        latitude,
-        longitude,
+        latitude: String(latitude),
+        longitude: String(longitude),
         current: 'temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m',
         hourly: 'temperature_2m,weather_code,wind_speed_10m,precipitation_probability',
         daily: 'temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,moonrise,moonset,moon_phase,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,relative_humidity_2m_max,relative_humidity_2m_min',
@@ -116,8 +131,8 @@ function App() {
       })
 
       const aqParams = new URLSearchParams({
-        latitude,
-        longitude,
+        latitude: String(latitude),
+        longitude: String(longitude),
         current: 'us_aqi,pm2_5,pm10',
       })
 
@@ -126,22 +141,22 @@ function App() {
         fetch(`${AQ_URL}?${aqParams}`),
       ])
 
-     if (!forecastRes || !forecastRes.ok) {
-      let reason = ''
-      try {
-        const errJson = await forecastRes.json()
-        reason = errJson.reason || ''
-      } catch {
-        // the error body is optional; keep the message short
+      if (!forecastRes || !forecastRes.ok) {
+        let reason = ''
+        try {
+          const errJson: { reason?: string } = await forecastRes.json()
+          reason = errJson.reason || ''
+        } catch {
+          // the error body is optional; keep the message short
+        }
+        throw new Error(`${t.errors.fetchFailed} (${forecastRes.status}) ${reason}`.trim())
       }
-      throw new Error(`${t.errors.fetchFailed} (${forecastRes.status}) ${reason}`.trim())
-    }
 
       if (!aqRes || !aqRes.ok) {
         throw new Error(`${t.errors.airQualityFailed} (${aqRes ? aqRes.status : 'network'})`)
       }
 
-      const [forecastJson, aqJson] = await Promise.all([
+      const [forecastJson, aqJson]: [ForecastResponse, AirQualityResponse] = await Promise.all([
         forecastRes.json(),
         aqRes.json(),
       ])
@@ -159,15 +174,17 @@ function App() {
         airQuality: aqJson.current,
       })
     } catch (err) {
-      if (id === requestId.current) setError(err.message)
+      if (id === requestId.current) {
+        setError(err instanceof Error ? err.message : String(err))
+      }
     } finally {
       if (id === requestId.current) setLoading(false)
     }
   }
 
-  function handleSearch(city) {
+  function handleSearch(city: string) {
     if (!city.trim()) return
-    const target = { kind: 'city', city: city.trim() }
+    const target: Place = { kind: 'city', city: city.trim() }
     setPlace(target)
     fetchWeather(target)
   }
@@ -181,7 +198,7 @@ function App() {
     setError('')
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const target = {
+        const target: Place = {
           kind: 'coords',
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
@@ -197,14 +214,14 @@ function App() {
     )
   }
 
-  function handleUnitChange(nextUnit) {
+  function handleUnitChange(nextUnit: Unit) {
     if (nextUnit === unit) return
     setUnit(nextUnit)
     if (place) fetchWeather(place, nextUnit)
   }
 
   const unitSymbol = unit === 'fahrenheit' ? '\u00b0F' : '\u00b0C'
-  const rainUnit = unit === 'fahrenheit' ? 'inch' : 'mm'
+  const rainUnit: RainUnit = unit === 'fahrenheit' ? 'inch' : 'mm'
 
   useEffect(() => {
     document.documentElement.lang = t.htmlLang

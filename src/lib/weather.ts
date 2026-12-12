@@ -1,6 +1,11 @@
 // WMO weather codes and time helpers, shared by all weather components.
 
-export const wmoCodes = {
+export interface WmoCode {
+  emoji: string
+  label: string
+}
+
+export const wmoCodes: Record<number, WmoCode> = {
   0:  { emoji: '☀️', label: 'Clear sky' },
   1:  { emoji: '🌤️', label: 'Mainly clear' },
   2:  { emoji: '⛅', label: 'Partly cloudy' },
@@ -33,19 +38,19 @@ export const wmoCodes = {
 
 export const UNKNOWN_EMOJI = '🌤️'
 
-export function getWeatherEmoji(code) {
+export function getWeatherEmoji(code: number): string {
   return wmoCodes[code]?.emoji || UNKNOWN_EMOJI
 }
 
 // "14:05" from an ISO time string
-export function formatTime(timeStr) {
+export function formatTime(timeStr?: string | null): string {
   if (!timeStr) return '--:--'
   const d = new Date(timeStr)
   return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`
 }
 
 // "14:00" for hour labels
-export function formatHour(timeStr) {
+export function formatHour(timeStr: string): string {
   const d = new Date(timeStr)
   return `${d.getHours().toString().padStart(2, '0')}:00`
 }
@@ -57,7 +62,7 @@ export function formatHour(timeStr) {
 const MM_PER_INCH = 25.4
 
 // `label` is the localized name of the unit; it defaults to the API unit name
-export function formatRain(mm, unit, label = unit) {
+export function formatRain(mm: number, unit: string, label: string = unit): string {
   const value = unit === 'inch' ? mm / MM_PER_INCH : mm
   const decimals = unit === 'inch'
     ? (value < 0.01 ? 3 : 2)
@@ -75,7 +80,7 @@ export const RAIN_BAR_WET_HEIGHT = 9 // any rain: tall enough to see
 
 // height in percent of the bar track, from the amount in mm and the largest amount
 // of the same set of slots
-export function rainBarHeight(mm, maxMm) {
+export function rainBarHeight(mm: number, maxMm: number): number {
   if (!(mm > 0)) return RAIN_BAR_DRY_HEIGHT
   const max = Math.min(RAIN_BAR_MAX_MM, Math.max(RAIN_BAR_MIN_MAX_MM, maxMm || 0))
   const share = Math.min(1, mm / max)
