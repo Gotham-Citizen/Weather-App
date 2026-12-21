@@ -122,6 +122,7 @@ export interface Translation {
   htmlLang: string
   intl: string
   appTitle: string
+  skipToContent: string
   loading: string
   temperatureUnit: string
   searchPlaceholder: string
@@ -148,6 +149,7 @@ export interface Translation {
   nowcastChance: string
   nowcastDry: string
   hourlyTitle: string
+  hour: string
   temperature: string
   precipitation: string
   dailyTitle: string

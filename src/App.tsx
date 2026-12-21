@@ -6,6 +6,7 @@ import Nowcast from './components/nowcast'
 import DailyForecast from './components/daily'
 import DailyDetailView from './components/daily/detail'
 import { locales, detectLanguage } from './utils/i18n'
+import { DEFAULT_BG, getWeatherLookup } from './lib/weather'
 import type {
   AirQualityResponse,
   ForecastResponse,
@@ -46,27 +47,6 @@ async function reverseGeocode(latitude: number, longitude: number): Promise<Plac
   }
 }
 
-function getWeatherBackground(code?: number): string | null {
-  if (code === undefined) return null
-  if (code === 0) return 'linear-gradient(135deg, #7A9EB0 0%, #B09870 100%)'
-  if (code === 1) return 'linear-gradient(135deg, #89A8B8 0%, #B8A080 100%)'
-  if (code === 2) return 'linear-gradient(135deg, #5B6E8A 0%, #3D4A5C 100%)'
-  if (code === 3) return 'linear-gradient(135deg, #3D4A5C 0%, #2C3848 100%)'
-  if (code >= 45 && code <= 48) return 'linear-gradient(135deg, #6B6B7B 0%, #4A4A5A 100%)'
-  if ((code >= 51 && code <= 57) || (code >= 61 && code <= 67) || (code >= 80 && code <= 82))
-    return 'linear-gradient(135deg, #4A5B6E 0%, #2E3B4E 100%)'
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86)
-    return 'linear-gradient(135deg, #C8D8E8 0%, #A0B8D0 100%)'
-  if (code >= 95 && code <= 99)
-    return 'linear-gradient(135deg, #2E1E3E 0%, #1A122A 100%)'
-  return null
-}
-
-function getWeatherTheme(code: number): 'light' | 'dark' {
-  if (code === 0 || code === 1 || (code >= 71 && code <= 77) || code === 85 || code === 86) return 'light'
-  return 'dark'
-}
-
 function App() {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null)
   const [error, setError] = useState('')
@@ -76,12 +56,15 @@ function App() {
   const [unit, setUnit] = useState<Unit>('celsius')
   const [place, setPlace] = useState<Place | null>(null)
   const requestId = useRef(0)
+  // the element that opened the daily detail view, so focus can go back to it
+  const detailTriggerRef = useRef<HTMLElement | null>(null)
+  // the weather theme on the page now, kept while a new search loads or fails
+  const appliedTheme = useRef<'light' | 'dark' | null>(null)
   // the browser language, or ?lang=xx, does not change while the page is open
   const [language] = useState<Language>(detectLanguage)
   const t = locales[language]
 
   async function fetchWeather(target: Place, requestedUnit: Unit = unit) {
-    if (!target) return
     const id = ++requestId.current
     setLoading(true)
     setError('')
@@ -141,7 +124,7 @@ function App() {
         fetch(`${AQ_URL}?${aqParams}`),
       ])
 
-      if (!forecastRes || !forecastRes.ok) {
+      if (!forecastRes.ok) {
         let reason = ''
         try {
           const errJson: { reason?: string } = await forecastRes.json()
@@ -152,8 +135,8 @@ function App() {
         throw new Error(`${t.errors.fetchFailed} (${forecastRes.status}) ${reason}`.trim())
       }
 
-      if (!aqRes || !aqRes.ok) {
-        throw new Error(`${t.errors.airQualityFailed} (${aqRes ? aqRes.status : 'network'})`)
+      if (!aqRes.ok) {
+        throw new Error(`${t.errors.airQualityFailed} (${aqRes.status})`)
       }
 
       const [forecastJson, aqJson]: [ForecastResponse, AirQualityResponse] = await Promise.all([
@@ -194,8 +177,6 @@ function App() {
       setError(t.errors.noGeolocation)
       return
     }
-    setLoading(true)
-    setError('')
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const target: Place = {
@@ -225,17 +206,35 @@ function App() {
 
   useEffect(() => {
     document.documentElement.lang = t.htmlLang
-  }, [t.htmlLang])
+    document.title = t.appTitle
+  }, [t.htmlLang, t.appTitle])
 
   useEffect(() => {
-    const bg = weatherData ? getWeatherBackground(weatherData.current.weather_code) : null
-    document.body.style.background = bg || 'linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 40%, #2a1e3c 70%, #0c0e1a 100%)'
-    document.body.style.backgroundAttachment = 'fixed'
-    document.body.dataset.weatherBg = weatherData ? getWeatherTheme(weatherData.current.weather_code) : 'dark'
+    if (dailyDetailView || !detailTriggerRef.current) return
+    detailTriggerRef.current.focus()
+    detailTriggerRef.current = null
+  }, [dailyDetailView])
+
+  function openDailyDetail(scrollIndex: number | null) {
+    detailTriggerRef.current = document.activeElement as HTMLElement | null
+    setScrollToDayIndex(scrollIndex)
+    setDailyDetailView(true)
+  }
+
+  useEffect(() => {
+    const lookup = weatherData ? getWeatherLookup(weatherData.current.weather_code) : null
+    // the default dark theme applies once; after that the last theme stays, so a
+    // loading or failed search does not switch the page back to the dark background
+    if (!lookup && appliedTheme.current) return
+    document.body.style.background = lookup?.bg ?? DEFAULT_BG
+    document.body.dataset.weatherBg = lookup?.theme ?? 'dark'
+    appliedTheme.current = lookup?.theme ?? 'dark'
   }, [weatherData])
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main">{t.skipToContent}</a>
+      <header className="app-header">
       <h1 className="title">{t.appTitle}</h1>
       <div className="top-bar">
         <SearchBar onSearch={handleSearch} onLocate={handleLocate} loading={loading} t={t} />
@@ -258,8 +257,16 @@ function App() {
           </button>
         </div>
       </div>
-      {loading && <p className="status">{t.loading}</p>}
-      {error && <p className="status error">{error}</p>}
+      {/* both regions stay mounted for the whole page, so a change of text is announced */}
+      <div className="status-region">
+        <p className="status" role="status" aria-live="polite">
+          {loading && <span className="spinner" aria-hidden="true" />}
+          {loading ? t.loading : null}
+        </p>
+        <p className={error ? 'status error' : 'status'} role="alert">{error}</p>
+      </div>
+      </header>
+      <main id="main" tabIndex={-1}>
       {weatherData && !dailyDetailView && (
         <div className="dashboard">
           <div className="dashboard-row">
@@ -268,8 +275,8 @@ function App() {
               <DailyForecast
                 daily={weatherData.daily}
                 t={t}
-                onToggleDetail={() => { setScrollToDayIndex(null); setDailyDetailView(true) }}
-                onDayClick={(i) => { setScrollToDayIndex(i); setDailyDetailView(true) }}
+                onToggleDetail={() => openDailyDetail(null)}
+                onDayClick={(i) => openDailyDetail(i)}
               />
             </div>
           </div>
@@ -280,6 +287,7 @@ function App() {
       {weatherData && dailyDetailView && (
         <DailyDetailView daily={weatherData.daily} unitSymbol={unitSymbol} rainUnit={rainUnit} t={t} onBack={() => setDailyDetailView(false)} scrollToIndex={scrollToDayIndex} />
       )}
+      </main>
     </div>
   )
 }

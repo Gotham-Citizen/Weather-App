@@ -1,6 +1,21 @@
 import { useMemo } from 'react'
-import { formatHour } from '../../lib/weather'
+import { formatHour, parseDay } from '../../lib/weather'
 import type { HourlyWeather, Translation } from '../../types'
+
+// the row header of the table: hours after midnight also say which day they are on,
+// because the chart window can run past the end of today
+function hourRowLabel(time: string, currentDay: string, t: Translation): string {
+  const hour = formatHour(time)
+  const day = time.slice(0, 10)
+  if (day === currentDay) return hour
+
+  const date = parseDay(day)
+  const today = parseDay(currentDay)
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
+  if (date.getTime() === tomorrow.getTime()) return `${hour}, ${t.tomorrow}`
+
+  return `${hour}, ${date.toLocaleDateString(t.intl, { weekday: 'short', day: 'numeric', month: 'short' })}`
+}
 
 const W = 800
 const H = 240
@@ -42,16 +57,10 @@ export default function HourlyForecast({ hourly, currentTime, unitSymbol = '\u00
   const temps = data.map((d) => d.temp)
   const tMin = Math.min(...temps) - 1
   const tMax = Math.max(...temps) + 1
-  const precipMax = 100
-
   const xScale = (i: number) => PAD.left + (i / (data.length - 1 || 1)) * G_W
-  const yTemp = (temp: number) => PAD.top + G_H - ((temp - tMin) / (tMax - tMin || 1)) * G_H
-  const yPrecip = (p: number) => {
-    const clamped = Math.min(100, Math.max(0, p))
-    const y = PAD.top + G_H - (clamped / precipMax) * G_H
-    // second guard: even a rounding error stays above the x axis
-    return Math.min(y, H - PAD.bottom)
-  }
+  // tMax is max + 1 and tMin is min - 1, so the range is always at least 2
+  const yTemp = (temp: number) => PAD.top + G_H - ((temp - tMin) / (tMax - tMin)) * G_H
+  const yPrecip = (p: number) => PAD.top + G_H - (p / 100) * G_H
 
   const tempPath = data
     .map((d, i) => `${i === 0 ? 'M' : 'L'} ${xScale(i).toFixed(1)} ${yTemp(d.temp).toFixed(1)}`)
@@ -78,13 +87,15 @@ export default function HourlyForecast({ hourly, currentTime, unitSymbol = '\u00
   }
 
   return (
-    <div className="hourly-card">
-      <h3 className="section-title">{t.hourlyTitle}</h3>
+    <section className="hourly-card" aria-labelledby="hourly-title">
+      <h2 id="hourly-title" className="section-title">{t.hourlyTitle}</h2>
+      <div className="hourly-body">
       <div className="chart-legend">
         <span className="legend-item legend-temp">{t.temperature} ({unitSymbol})</span>
         <span className="legend-item legend-precip">{t.precipitation} (%)</span>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="hourly-chart" preserveAspectRatio="xMidYMid meet">
+      {/* the chart is decorative for a screen reader: the table below has the same values */}
+      <svg viewBox={`0 0 ${W} ${H}`} className="hourly-chart" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         {/* one grid for both lines: temperature and precipitation share the same rows */}
         {sharedGrid.map(({ y, temp, precip }, idx) => (
           <g key={`grid-${idx}`}>
@@ -95,20 +106,20 @@ export default function HourlyForecast({ hourly, currentTime, unitSymbol = '\u00
               strokeDasharray="4 4"
             />
             <text x={PAD.left - 6} y={y.toFixed(1)} textAnchor="end"
-              fontSize="11.5" dominantBaseline="middle"
+              dominantBaseline="middle"
               style={{ fill: 'var(--text-muted)' }}
             >{Math.round(temp)}°</text>
             <text x={W - PAD.right + 4} y={y.toFixed(1)} textAnchor="start"
-              fontSize="11.5" dominantBaseline="middle"
+              dominantBaseline="middle"
               style={{ fill: 'var(--accent)' }}
             >{Math.round(precip)}%</text>
           </g>
         ))}
 
         {/* temp line */}
-        <path d={tempPath} fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={tempPath} fill="none" style={{ stroke: 'var(--chart-temp)' }} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         {data.map((d, i) => (
-          <circle key={`td-${i}`} cx={xScale(i).toFixed(1)} cy={yTemp(d.temp).toFixed(1)} r="3" fill="#f59e0b" />
+          <circle key={`td-${i}`} cx={xScale(i).toFixed(1)} cy={yTemp(d.temp).toFixed(1)} r="3" style={{ fill: 'var(--chart-temp)' }} />
         ))}
 
         {/* precip line */}
@@ -120,11 +131,34 @@ export default function HourlyForecast({ hourly, currentTime, unitSymbol = '\u00
         {/* x axis labels */}
         {xLabels.map(({ i, label }) => (
           <text key={`xl-${i}`} x={xScale(i).toFixed(1)} y={H - 6}
-            textAnchor="middle" fontSize="10"
+            textAnchor="middle"
             style={{ fill: 'var(--text-muted)' }}
           >{label}</text>
         ))}
       </svg>
-    </div>
+      {/* the chart values as text, so a screen reader user gets every hour */}
+      <div className="visually-hidden">
+      <table>
+        <caption>{`${t.hourlyTitle}: ${t.temperature} (${unitSymbol}), ${t.precipitation} (%)`}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t.hour}</th>
+            <th scope="col">{`${t.temperature} (${unitSymbol})`}</th>
+            <th scope="col">{`${t.precipitation} (%)`}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((d) => (
+            <tr key={d.time}>
+              <th scope="row">{hourRowLabel(d.time, currentTime.slice(0, 10), t)}</th>
+              <td>{Math.round(d.temp)}</td>
+              <td>{Math.round(d.precip)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      </div>
+      </div>
+    </section>
   )
 }
