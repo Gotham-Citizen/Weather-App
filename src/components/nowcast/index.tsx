@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { formatTime as formatClock, formatRain, rainBarHeight } from '../../lib/weather'
+import { formatTime as formatClock, formatRain, rainBarHeight, MM_PER_INCH } from '../../lib/weather'
 import { translate } from '../../utils/i18n'
 import type { MinutelyWeather, RainUnit, Translation } from '../../types'
 
@@ -16,12 +16,13 @@ const HEAVY_MM = 1.9 // 7.6 mm/h: heavy rain and above
 
 // hidden switch for checking the four bar styles: ?nowcast=demo
 // these amounts cover dry, light, moderate and heavy rain
-const DEMO_MM: number[] | null = (() => {
+// empty when the switch is off, so demo mode is just a non-empty list
+const DEMO_MM: number[] = (() => {
   try {
-    if (new URLSearchParams(window.location.search).get('nowcast') !== 'demo') return null
+    if (new URLSearchParams(window.location.search).get('nowcast') !== 'demo') return []
     return [0, 0.05, 0.15, 0.9, 1.4, 2.6, 2.2, 0.3]
   } catch {
-    return null
+    return []
   }
 })()
 
@@ -38,12 +39,10 @@ interface Slot {
 // sample slots, starting at the current time of the loaded place
 function demoSlots(currentTime?: string): Slot[] {
   const start = currentTime ? new Date(currentTime).getTime() : DEMO_NOW
-  return (DEMO_MM ?? []).map((mm, i) => ({
-    time: new Date(start + i * SLOT_MINUTES * 60000).toISOString(),
-    ts: start + i * SLOT_MINUTES * 60000,
-    mm,
-    chance: 60,
-  }))
+  return DEMO_MM.map((mm, i) => {
+    const ts = start + i * SLOT_MINUTES * 60000
+    return { time: new Date(ts).toISOString(), ts, mm, chance: 60 }
+  })
 }
 
 interface NowcastProps {
@@ -56,14 +55,14 @@ interface NowcastProps {
 export default function Nowcast({ minutely, currentTime, rainUnit = 'mm', t }: NowcastProps) {
   const rainLabel = rainUnit === 'inch' ? t.rainUnitInch : t.rainUnitMm
   const data = useMemo<Slot[]>(() => {
-    if (DEMO_MM) return demoSlots(currentTime)
+    if (DEMO_MM.length) return demoSlots(currentTime)
     if (!minutely?.time || !currentTime) return []
     const now = new Date(currentTime).getTime()
     return minutely.time
       .map<Slot>((time, i) => ({
         time,
         ts: new Date(time).getTime(),
-        mm: Math.max(0, minutely.precipitation?.[i] ?? 0) * (rainUnit === 'inch' ? 25.4 : 1),
+        mm: Math.max(0, minutely.precipitation?.[i] ?? 0) * (rainUnit === 'inch' ? MM_PER_INCH : 1),
         chance: minutely.precipitation_probability?.[i] ?? 0,
       }))
       .filter((s) => s.ts >= now)
@@ -87,7 +86,7 @@ export default function Nowcast({ minutely, currentTime, rainUnit = 'mm', t }: N
   const maxMm = Math.max(0, ...data.map((s) => s.mm))
 
   let message: string
-  if (DEMO_MM) {
+  if (DEMO_MM.length) {
     message = t.nowcastDemo
   } else if (rainingNow && dryFrom > 0) {
     message = translate(t.nowcastStops, { time: formatClock(data[dryFrom].time), minutes: dryFrom * SLOT_MINUTES })
@@ -102,23 +101,28 @@ export default function Nowcast({ minutely, currentTime, rainUnit = 'mm', t }: N
   }
 
   return (
-    <div className="nowcast-card">
-      <h3 className="section-title">{t.nowcastTitle}</h3>
+    <section className="nowcast-card" aria-labelledby="nowcast-title">
+      <h2 id="nowcast-title" className="section-title">{t.nowcastTitle}</h2>
       <p className="nowcast-answer">{message}</p>
       <div className="nowcast-bars">
-        {data.map((s) => (
-          <div className="nowcast-slot" key={s.time}>
-            <div className="nowcast-bar-track">
-              <div
-                className={`nowcast-bar${barClass(s)}`}
-                style={{ height: `${rainBarHeight(s.mm, maxMm)}%` }}
-                title={`${formatClock(s.time)} · ${formatRain(s.mm, rainUnit, rainLabel)} · ${s.chance}%`}
-              />
+        {data.map((s) => {
+          const barLabel = `${formatClock(s.time)} · ${formatRain(s.mm, rainUnit, rainLabel)} · ${s.chance}%`
+          return (
+            <div className="nowcast-slot" key={s.time}>
+              <div className="nowcast-bar-track">
+                <div
+                  className={`nowcast-bar${barClass(s)}`}
+                  style={{ height: `${rainBarHeight(s.mm, maxMm)}%` }}
+                  role="img"
+                  aria-label={barLabel}
+                  title={barLabel}
+                />
+              </div>
+              <span className="nowcast-time" aria-hidden="true">{formatClock(s.time)}</span>
             </div>
-            <span className="nowcast-time">{formatClock(s.time)}</span>
-          </div>
-        ))}
+          )
+        })}
       </div>
-    </div>
+    </section>
   )
 }
