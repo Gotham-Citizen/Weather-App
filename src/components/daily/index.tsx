@@ -1,13 +1,12 @@
-import { getWeatherEmoji } from '../../lib/weather'
+import Icon from '../icon'
+import { getWeatherEmoji, parseDay } from '../../lib/weather'
 import type { DailyWeather, Translation } from '../../types'
 
 // the list starts on "today" in the city's time zone, so index 0 is today
 function formatDay(timeStr: string, index: number, t: Translation): string {
-  const [y, m, d] = timeStr.split('-')
-  const date = new Date(+y, +m - 1, +d)
   if (index === 0) return t.today
   if (index === 1) return t.tomorrow
-  return date.toLocaleDateString(t.intl, { weekday: 'short' })
+  return parseDay(timeStr).toLocaleDateString(t.intl, { weekday: 'short' })
 }
 
 interface DailyForecastProps {
@@ -19,25 +18,32 @@ interface DailyForecastProps {
 
 export default function DailyForecast({ daily, onToggleDetail, onDayClick, t }: DailyForecastProps) {
   return (
-    <div className="daily-card">
-      <h3 className="section-title" style={{ cursor: 'pointer', userSelect: 'none' }} onClick={onToggleDetail}>
-        {t.dailyTitle}
-      </h3>
+    <section className="daily-card" aria-labelledby="daily-title">
+      <h2 id="daily-title" className="section-title">
+        <button type="button" className="section-title-button" onClick={onToggleDetail}>
+          {t.dailyTitle}
+        </button>
+      </h2>
       <div className="daily-list">
         {daily.time.map((day, i) => {
           const hMax = daily.relative_humidity_2m_max?.[i]
           const hMin = daily.relative_humidity_2m_min?.[i]
           const chance = daily.precipitation_probability_max?.[i] ?? 0
+          const label = [
+            formatDay(day, i, t),
+            t.conditions[daily.weather_code[i]] || t.unknownCondition,
+            chance > 0 ? `${t.precipitation} ${chance}%` : '',
+            `${Math.round(daily.temperature_2m_max[i])}° / ${Math.round(daily.temperature_2m_min[i])}°`,
+            hMax !== undefined && hMin !== undefined ? `${t.humidity} ${Math.round(hMin)}-${Math.round(hMax)}%` : '',
+          ].filter(Boolean).join(', ')
           return (
-            <div key={day} className="daily-day-card" onClick={(e) => { e.stopPropagation(); onDayClick?.(i) }}>
+            <button key={day} type="button" className="daily-day-card" aria-label={label} onClick={() => onDayClick?.(i)}>
               <span className="daily-day">{formatDay(day, i, t)}</span>
-              <span className="daily-emoji">{getWeatherEmoji(daily.weather_code[i])}</span>
+              <span className="daily-emoji" aria-hidden="true">{getWeatherEmoji(daily.weather_code[i])}</span>
               <span className="daily-precip">
                 {chance > 0 && (
                   <>
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                    </svg>
+                    <Icon name="rain" />
                     {chance}%
                   </>
                 )}
@@ -48,16 +54,14 @@ export default function DailyForecast({ daily, onToggleDetail, onDayClick, t }: 
               </span>
               {hMax !== undefined && hMin !== undefined && (
                 <span className="daily-humidity">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                  </svg>
+                  <Icon name="rain" />
                   {Math.round(hMin)}-{Math.round(hMax)}%
                 </span>
               )}
-            </div>
+            </button>
           )
         })}
       </div>
-    </div>
+    </section>
   )
 }

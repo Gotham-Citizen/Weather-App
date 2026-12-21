@@ -1,12 +1,165 @@
+:root {
+  /* spacing scale (8pt, 4px half-step) */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* type scale: one modular scale, ratio 1.25 (major third), base 16px */
+  --type-size-xs: 11px;   /* 16 / 1.25^2, overline minimum */
+  --type-size-sm: 13px;   /* 16 / 1.25, labels and captions */
+  --type-size-md: 16px;   /* body */
+  --type-size-lg: 20px;   /* 16 x 1.25 */
+  --type-size-xl: 25px;   /* 16 x 1.25^2 */
+  --type-size-2xl: 31px;  /* 16 x 1.25^3 */
+  --type-size-3xl: 39px;  /* 16 x 1.25^4 */
+  --type-size-4xl: 49px;  /* 16 x 1.25^5 */
+  --type-size-5xl: 61px;  /* 16 x 1.25^6 */
+  /* page title: smaller on phones so long localized titles do not wrap or overflow */
+  --type-size-title: clamp(1.5rem, 6vw + 0.5rem, var(--type-size-3xl));
+
+  /* line heights (unitless ratios, body >= 1.4) */
+  --type-line-body: 1.5;
+  --type-line-compact: 1.45;
+  --type-line-heading: 1.15;
+  --type-line-tight: 1;
+
+  /* letter spacing (em, so it scales with the font size) */
+  --type-tracking-title: 0.16em;
+  --type-tracking-section: 0.15em;
+  --type-tracking-wide: 0.06em;
+  --type-tracking-tight: 0.02em;
+
+  /* component chrome: borders, focus ring and glass blur */
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --glass-blur: 16px;
+  --glass-blur-lg: 20px;
+  --skip-link-offset: -9999px;
+
+  /* component sizes */
+  --size-touch: 44px;
+  --size-day-card-mobile: 118px;
+  --size-day-card-sm: 130px;
+  --size-nowcast-track: 56px;
+  --size-nowcast-slot: 26px;
+  --size-dot: 12px;
+  --size-icon-xs: 10px;
+  --size-icon-sm: 14px;
+  --size-icon-md: 16px;
+  --size-icon-lg: 18px;
+  --size-astro-label: 80px;
+
+  /* font weights: three only (light, regular, medium) */
+  --type-weight-light: 300;
+  --type-weight-regular: 400;
+  --type-weight-medium: 500;
+
+  /* grid */
+  --grid-gutter-mobile: var(--space-4);
+  --grid-gutter-desktop: var(--space-6);
+  --grid-margin-mobile: var(--space-4);
+  --grid-margin-tablet: var(--space-8);
+  --grid-margin-desktop: var(--space-12);
+
+  /* breakpoints (documentation: media queries cannot read variables) */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  /* max widths */
+  --max-width-root: 900px;
+  --max-width-root-lg: 1120px;
+  --max-width-root-xl: 1320px;
+  --max-width-topbar: 480px;
+  --max-width-search: 400px;
+  --max-width-detail: 700px;
+
+  /* radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-control: 10px;
+  --radius-md: 12px;
+  --radius-tile: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+
+  /* z-index scale */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* weather backgrounds */
+  --weather-bg-default: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 40%, #2a1e3c 70%, #0c0e1a 100%);
+  --weather-bg-clear: linear-gradient(135deg, #7A9EB0 0%, #B09870 100%);
+  --weather-bg-mainly-clear: linear-gradient(135deg, #89A8B8 0%, #B8A080 100%);
+  --weather-bg-partly-cloudy: linear-gradient(135deg, #5B6E8A 0%, #3D4A5C 100%);
+  --weather-bg-overcast: linear-gradient(135deg, #3D4A5C 0%, #2C3848 100%);
+  --weather-bg-fog: linear-gradient(135deg, #6B6B7B 0%, #4A4A5A 100%);
+  --weather-bg-rain: linear-gradient(135deg, #4A5B6E 0%, #2E3B4E 100%);
+  --weather-bg-snow: linear-gradient(135deg, #C8D8E8 0%, #A0B8D0 100%);
+  --weather-bg-thunder: linear-gradient(135deg, #2E1E3E 0%, #1A122A 100%);
+
+  /* native controls follow the system scheme until the weather theme is set */
+  color-scheme: dark;
+
+  /* shared colors and surfaces (same in both themes) */
+  /* error text: one source of truth, the dark theme value; the light theme overrides it */
+  --color-error: #ff9b9b;
+  --chart-temp: #f59e0b;
+  --rain-bar: #4a9eff;
+
+  /* AQI badge colors (US EPA scale) */
+  --aqi-good: #00e400;
+  --aqi-good-text: #000000;
+  --aqi-moderate: #ffff00;
+  --aqi-moderate-text: #000000;
+  --aqi-sensitive: #ff7e00;
+  --aqi-sensitive-text: #000000;
+  --aqi-unhealthy: #ff0000;
+  --aqi-unhealthy-text: #000000;
+  --aqi-very-unhealthy: #8f3f97;
+  --aqi-very-unhealthy-text: #ffffff;
+  --aqi-hazardous: #7e0023;
+  --aqi-hazardous-text: #ffffff;
+  --glass-bg-subtle: rgba(255, 255, 255, 0.05);
+  --glass-hover-soft: rgba(255, 255, 255, 0.08);
+  --glass-hover: rgba(255, 255, 255, 0.1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+  }
+}
+
 body[data-weather-bg="light"] {
-  --text:#2c2c3a;
   --glass-bg: rgba(255, 255, 255, 0.25);
   --glass-border: rgba(255, 255, 255, 0.35);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  --text: #2c2c3ad2;
+  --text: #1a1e2a;
   --text-muted: #2c2c3a;
-  --accent: #2678a0; 
-  --accent-glow: rgba(38, 120, 160, 0.25);  
+  --accent: #0b3f5e;
+  --accent-glow: rgba(11, 63, 94, 0.25);
+  /* dark red: the default #f87171 only has 2.4:1 on the light gradients */
+  --color-error: #5c0a0a;
   --rain-bar: #1f7fc4;
   --on-accent: #ffffff;
   --grid-line: rgba(44, 44, 58, 0.3);
@@ -14,7 +167,7 @@ body[data-weather-bg="light"] {
 }
 
 body[data-weather-bg="dark"] {
-  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(0, 0, 0, 0.5);
   --glass-border: rgba(255, 255, 255, 0.15);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   --text: #e5e5e5;
@@ -33,33 +186,56 @@ body[data-weather-bg="dark"] {
   box-sizing: border-box;
 }
 
+/* hide the popup injected by the Immersive Translate browser extension */
+html body immersive-translate-popup,
+html > immersive-translate-popup,
+#immersive-translate-popup,
+.immersive-translate-popup {
+  display: none !important;
+}
+
 body {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: var(--type-size-md);
+  font-weight: var(--type-weight-regular);
+  line-height: var(--type-line-body);
   color: var(--text);
-  color-scheme: dark;
   min-height: 100vh;
-  background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 40%, #2a1e3c 70%, #0c0e1a 100%);
-  background-attachment: fixed;
+  background: var(--weather-bg-default);
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 40px 20px;
+  padding: var(--grid-margin-mobile);
+}
+
+@media (min-width: 768px) {
+  body {
+    padding: var(--space-12) var(--grid-margin-tablet);
+    /* fixed backgrounds can cause problems on iOS Safari, so only use them on wider screens */
+    background-attachment: fixed;
+  }
+}
+
+@media (min-width: 1024px) {
+  body {
+    padding: var(--space-16) var(--grid-margin-desktop);
+  }
 }
 
 #root {
   width: 100%;
-  max-width: 900px;
+  max-width: var(--max-width-root);
 }
 
 /* wide windows: let the dashboard use the extra space */
 @media (min-width: 1280px) {
   #root {
-    max-width: 1120px;
+    max-width: var(--max-width-root-lg);
   }
 }
 
-@media (min-width: 1440px) {
+@media (min-width: 1536px) {
   #root {
-    max-width: 1320px;
+    max-width: var(--max-width-root-xl);
   }
 }
