@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: CI and Deploy to GitHub Pages
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,16 +24,21 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # a type error stops the deploy before anything is published
+      - run: npm audit --audit-level=high
+      - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test:coverage
       - run: npm run build
       - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
