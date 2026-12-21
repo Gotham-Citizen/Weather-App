@@ -2,38 +2,37 @@
 
 export interface WmoCode {
   emoji: string
-  label: string
 }
 
 export const wmoCodes: Record<number, WmoCode> = {
-  0:  { emoji: '☀️', label: 'Clear sky' },
-  1:  { emoji: '🌤️', label: 'Mainly clear' },
-  2:  { emoji: '⛅', label: 'Partly cloudy' },
-  3:  { emoji: '☁️', label: 'Overcast' },
-  45: { emoji: '🌫️', label: 'Foggy' },
-  48: { emoji: '🌫️', label: 'Depositing rime fog' },
-  51: { emoji: '🌦️', label: 'Light drizzle' },
-  53: { emoji: '🌦️', label: 'Moderate drizzle' },
-  55: { emoji: '🌦️', label: 'Dense drizzle' },
-  56: { emoji: '🌧️', label: 'Freezing drizzle' },
-  57: { emoji: '🌧️', label: 'Freezing drizzle' },
-  61: { emoji: '🌧️', label: 'Slight rain' },
-  63: { emoji: '🌧️', label: 'Moderate rain' },
-  65: { emoji: '🌧️', label: 'Heavy rain' },
-  66: { emoji: '🌧️', label: 'Freezing rain' },
-  67: { emoji: '🌧️', label: 'Freezing rain' },
-  71: { emoji: '❄️', label: 'Slight snow' },
-  73: { emoji: '❄️', label: 'Moderate snow' },
-  75: { emoji: '❄️', label: 'Heavy snow' },
-  77: { emoji: '❄️', label: 'Snow grains' },
-  80: { emoji: '🌧️', label: 'Slight rain showers' },
-  81: { emoji: '🌧️', label: 'Moderate rain showers' },
-  82: { emoji: '🌧️', label: 'Violent rain showers' },
-  85: { emoji: '❄️', label: 'Slight snow showers' },
-  86: { emoji: '❄️', label: 'Heavy snow showers' },
-  95: { emoji: '⛈️', label: 'Thunderstorm' },
-  96: { emoji: '⛈️', label: 'Thunderstorm with hail' },
-  99: { emoji: '⛈️', label: 'Thunderstorm with hail' },
+  0:  { emoji: '☀️' },
+  1:  { emoji: '🌤️' },
+  2:  { emoji: '⛅' },
+  3:  { emoji: '☁️' },
+  45: { emoji: '🌫️' },
+  48: { emoji: '🌫️' },
+  51: { emoji: '🌦️' },
+  53: { emoji: '🌦️' },
+  55: { emoji: '🌦️' },
+  56: { emoji: '🌧️' },
+  57: { emoji: '🌧️' },
+  61: { emoji: '🌧️' },
+  63: { emoji: '🌧️' },
+  65: { emoji: '🌧️' },
+  66: { emoji: '🌧️' },
+  67: { emoji: '🌧️' },
+  71: { emoji: '❄️' },
+  73: { emoji: '❄️' },
+  75: { emoji: '❄️' },
+  77: { emoji: '❄️' },
+  80: { emoji: '🌧️' },
+  81: { emoji: '🌧️' },
+  82: { emoji: '🌧️' },
+  85: { emoji: '❄️' },
+  86: { emoji: '❄️' },
+  95: { emoji: '⛈️' },
+  96: { emoji: '⛈️' },
+  99: { emoji: '⛈️' },
 }
 
 export const UNKNOWN_EMOJI = '🌤️'
@@ -42,11 +41,35 @@ export function getWeatherEmoji(code: number): string {
   return wmoCodes[code]?.emoji || UNKNOWN_EMOJI
 }
 
+export const DEFAULT_BG = 'var(--weather-bg-default)'
+
+// background token and text theme for a weather code (gradients live in styles/index.css)
+export function getWeatherLookup(code: number): { bg: string; theme: 'light' | 'dark' } {
+  if (code === 0) return { bg: 'var(--weather-bg-clear)', theme: 'light' }
+  if (code === 1) return { bg: 'var(--weather-bg-mainly-clear)', theme: 'light' }
+  if (code === 2) return { bg: 'var(--weather-bg-partly-cloudy)', theme: 'dark' }
+  if (code === 3) return { bg: 'var(--weather-bg-overcast)', theme: 'dark' }
+  if (code >= 45 && code <= 48) return { bg: 'var(--weather-bg-fog)', theme: 'dark' }
+  if ((code >= 51 && code <= 57) || (code >= 61 && code <= 67) || (code >= 80 && code <= 82))
+    return { bg: 'var(--weather-bg-rain)', theme: 'dark' }
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86)
+    return { bg: 'var(--weather-bg-snow)', theme: 'light' }
+  if (code >= 95 && code <= 99)
+    return { bg: 'var(--weather-bg-thunder)', theme: 'dark' }
+  return { bg: DEFAULT_BG, theme: 'dark' }
+}
+
 // "14:05" from an ISO time string
 export function formatTime(timeStr?: string | null): string {
   if (!timeStr) return '--:--'
   const d = new Date(timeStr)
   return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`
+}
+
+// "2026-06-01" as a local date, so the day does not shift with the time zone
+export function parseDay(timeStr: string): Date {
+  const [y, m, d] = timeStr.split('-')
+  return new Date(+y, +m - 1, +d)
 }
 
 // "14:00" for hour labels
@@ -59,7 +82,7 @@ export function formatHour(timeStr: string): string {
 // shared by the nowcast and the daily detail view.
 // drizzle is often 0.03 mm, which is 0.001 inch, so small amounts get more
 // decimals; larger amounts keep the short format
-const MM_PER_INCH = 25.4
+export const MM_PER_INCH = 25.4
 
 // `label` is the localized name of the unit; it defaults to the API unit name
 export function formatRain(mm: number, unit: string, label: string = unit): string {
